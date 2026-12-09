@@ -8,12 +8,14 @@ const levels=[
 let level=0,map=[],player,targets,exit,drone,running=false,energy=100,elapsed=0,start=0,last=0;
 function load(n){level=n;let d=levels[level];map=d.map.map(r=>r.split('').map(Number));player={x:d.player[0],y:d.player[1]};targets=d.targets.map(([x,y])=>({x,y,on:false}));exit={x:d.exit[0],y:d.exit[1]};drone={...d.drone,dir:1};energy=100;elapsed=0;start=performance.now();running=true;hud()}
 function wall(x,y){return !map[y]||map[y][x]!==0}
-function move(dx,dy){if(!running)return;let x=player.x+dx,y=player.y+dy;if(!wall(x,y)){player.x=x;player.y=y}}
+function move(dx,dy){if(!running)return;let x=player.x+dx,y=player.y+dy;if(!wall(x,y)){player.x=x;player.y=y;if(x===exit.x&&y===exit.y&&targets.every(t=>t.on))win()}}
 function interact(){if(!running)return;let t=targets.find(t=>!t.on&&Math.abs(t.x-player.x)+Math.abs(t.y-player.y)<=1);if(t){t.on=true;hud()}}
 function hud(){$('targetStat').textContent=targets.filter(t=>t.on).length+' / '+targets.length;$('progressBar').style.width=(targets.filter(t=>t.on).length/targets.length*100)+'%'}
+function win(){running=false}
 function fail(){running=false}
 function draw(){ctx.clearRect(0,0,960,600);ctx.lineWidth=1;for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){ctx.fillStyle=wall(x,y)?'#30485b':((x+y)%2?'#192a3b':'#172536');ctx.fillRect(x*TILE,y*TILE,TILE,TILE);ctx.strokeStyle='#25394b';ctx.strokeRect(x*TILE,y*TILE,TILE,TILE)}
 ctx.strokeStyle='#2b6870';ctx.lineWidth=4;ctx.beginPath();ctx.arc(480,300,95,0,Math.PI*2);ctx.stroke();
+ctx.fillStyle=targets.every(t=>t.on)?'#62f5c9':'#bd7189';ctx.beginPath();ctx.arc(exit.x*TILE+20,exit.y*TILE+20,14,0,Math.PI*2);ctx.fill();
 targets.forEach(t=>{ctx.fillStyle=t.on?'#62f5c9':'#f4c56b';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=15;ctx.beginPath();ctx.arc(t.x*TILE+20,t.y*TILE+20,10,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font='10px Arial';ctx.textAlign='center';ctx.fillText(t.on?'ON':'E',t.x*TILE+20,t.y*TILE+4)});
 ctx.fillStyle='#ff657e';ctx.shadowColor='#ff657e';ctx.shadowBlur=15;ctx.beginPath();ctx.arc(drone.x*TILE+20,drone.y*TILE+20,11,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
 ctx.fillStyle='#67e4ce';ctx.shadowColor='#67e4ce';ctx.shadowBlur=15;ctx.beginPath();ctx.arc(player.x*TILE+20,player.y*TILE+20,12,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
