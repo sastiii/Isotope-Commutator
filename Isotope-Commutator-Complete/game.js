@@ -3,7 +3,8 @@ const canvas=document.getElementById('gameCanvas'),ctx=canvas.getContext('2d');
 const TILE=40,COLS=24,ROWS=15;
 const map=["111111111111111111111111",...Array(13).fill("100000000000000000000001"),"111111111111111111111111"].map(r=>r.split('').map(Number));
 function wall(x,y){return !map[y]||map[y][x]!==0}
-function draw(){ctx.clearRect(0,0,960,600);ctx.lineWidth=1;for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){ctx.fillStyle=wall(x,y)?'#30485b':((x+y)%2?'#192a3b':'#172536');ctx.fillRect(x*TILE,y*TILE,TILE,TILE);ctx.strokeStyle='#25394b';ctx.strokeRect(x*TILE,y*TILE,TILE,TILE)}}
+function draw(){ctx.clearRect(0,0,960,600);ctx.lineWidth=1;for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){ctx.fillStyle=wall(x,y)?'#30485b':((x+y)%2?'#192a3b':'#172536');ctx.fillRect(x*TILE,y*TILE,TILE,TILE);ctx.strokeStyle='#25394b';ctx.strokeRect(x*TILE,y*TILE,TILE,TILE)}
+ctx.strokeStyle='#2b6870';ctx.lineWidth=4;ctx.beginPath();ctx.arc(480,300,95,0,Math.PI*2);ctx.stroke()}
 function frame(){draw();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 })();
