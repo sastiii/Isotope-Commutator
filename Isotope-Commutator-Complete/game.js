@@ -14,7 +14,7 @@ function load(n){level=n;let d=levels[level];map=d.map.map(r=>r.split('').map(Nu
 function wall(x,y){return !map[y]||map[y][x]!==0}
 function move(dx,dy){if(!running)return;let x=player.x+dx,y=player.y+dy;if(!wall(x,y)){player.x=x;player.y=y;if(x===exit.x&&y===exit.y){if(targets.every(t=>t.on))win();else $('hintText').textContent='Exit locked: activate every commutator.'}}}
 function interact(){if(!running)return;let t=targets.find(t=>!t.on&&Math.abs(t.x-player.x)+Math.abs(t.y-player.y)<=1);if(t){t.on=true;hud();$('hintText').textContent=targets.every(t=>t.on)?'All targets active. Reach the exit!':'Commutator activated. Find the next one.'}else $('hintText').textContent='Move next to a glowing terminal and press E.'}
-function hud(){$('targetStat').textContent=targets.filter(t=>t.on).length+' / '+targets.length;$('progressBar').style.width=(targets.filter(t=>t.on).length/targets.length*100)+'%'}
+function hud(){$('targetStat').textContent=targets.filter(t=>t.on).length+' / '+targets.length;$('energyStat').textContent=Math.round(energy)+'%';$('progressBar').style.width=(targets.filter(t=>t.on).length/targets.length*100)+'%'}
 function win(){running=false;if(level<levels.length-1)load(level+1);else load(0)}
 function fail(){running=false}
 function draw(){ctx.clearRect(0,0,960,600);ctx.lineWidth=1;for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){ctx.fillStyle=wall(x,y)?'#30485b':((x+y)%2?'#192a3b':'#172536');ctx.fillRect(x*TILE,y*TILE,TILE,TILE);ctx.strokeStyle='#25394b';ctx.strokeRect(x*TILE,y*TILE,TILE,TILE)}
@@ -24,7 +24,7 @@ targets.forEach(t=>{ctx.fillStyle=t.on?'#62f5c9':'#f4c56b';ctx.shadowColor=ctx.f
 ctx.fillStyle='#ff657e';ctx.shadowColor='#ff657e';ctx.shadowBlur=15;ctx.beginPath();ctx.arc(drone.x*TILE+20,drone.y*TILE+20,11,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
 ctx.fillStyle='#67e4ce';ctx.shadowColor='#67e4ce';ctx.shadowBlur=15;ctx.beginPath();ctx.arc(player.x*TILE+20,player.y*TILE+20,12,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
 if(targets.some(t=>!t.on&&Math.abs(t.x-player.x)+Math.abs(t.y-player.y)<=1)){ctx.fillStyle='#fff';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText('PRESS E',player.x*TILE+20,player.y*TILE-7)}}
-function frame(ts){let dt=Math.min((ts-last)/1000||0,.05);last=ts;if(running){elapsed=(performance.now()-start)/1000;energy=Math.max(0,100-elapsed*.22);drone.x+=drone.dir*drone.speed*dt;if(drone.x>=drone.max){drone.x=drone.max;drone.dir=-1}else if(drone.x<=drone.min){drone.x=drone.min;drone.dir=1}if(Math.hypot(drone.x-player.x,drone.y-player.y)<.48||energy<=0)fail()}draw();requestAnimationFrame(frame)}
+function frame(ts){let dt=Math.min((ts-last)/1000||0,.05);last=ts;if(running){elapsed=(performance.now()-start)/1000;energy=Math.max(0,100-elapsed*.22);drone.x+=drone.dir*drone.speed*dt;if(drone.x>=drone.max){drone.x=drone.max;drone.dir=-1}else if(drone.x<=drone.min){drone.x=drone.min;drone.dir=1}if(Math.hypot(drone.x-player.x,drone.y-player.y)<.48||energy<=0)fail();let m=Math.floor(elapsed/60).toString().padStart(2,'0'),s=Math.floor(elapsed%60).toString().padStart(2,'0');$('timeStat').textContent=m+':'+s;hud()}draw();requestAnimationFrame(frame)}
 window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;let k=e.key.toLowerCase();if(k.startsWith('arrow'))e.preventDefault();if(k==='w'||k==='arrowup')move(0,-1);if(k==='s'||k==='arrowdown')move(0,1);if(k==='a'||k==='arrowleft')move(-1,0);if(k==='d'||k==='arrowright')move(1,0);if(k==='e')interact()});
 load(0);requestAnimationFrame(frame);
 })();
