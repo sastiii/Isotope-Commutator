@@ -2,8 +2,11 @@
 const canvas=document.getElementById('gameCanvas'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 const TILE=40,COLS=24,ROWS=15;
-const map=["111111111111111111111111","100000000000000000000001","101111011111011111011101","100001000001000001000001","111101111101111101011101","100100000100000001000001","101101110111011111110101","100001000000000000000001","101111011111011111011101","100000010000010000010001","111011110111110111110101","100010000100000100000001","101110111101110111011101","100000000000000000000001","111111111111111111111111"].map(r=>r.split('').map(Number));
-let player={x:1,y:1},targets=[{x:10,y:3,on:false},{x:20,y:11,on:false}],drone={x:17,y:7,min:14,max:21,speed:2.1,dir:1},running=true,energy=100,elapsed=0,start=performance.now(),last=0;
+const levels=[
+{map:["111111111111111111111111","100000000000000000000001","101111011111011111011101","100001000001000001000001","111101111101111101011101","100100000100000001000001","101101110111011111110101","100001000000000000000001","101111011111011111011101","100000010000010000010001","111011110111110111110101","100010000100000100000001","101110111101110111011101","100000000000000000000001","111111111111111111111111"],player:[1,1],targets:[[10,3],[20,11]],exit:[22,13],drone:{x:17,y:7,min:14,max:21,speed:2.1}}
+];
+let level=0,map=[],player,targets,exit,drone,running=false,energy=100,elapsed=0,start=0,last=0;
+function load(n){level=n;let d=levels[level];map=d.map.map(r=>r.split('').map(Number));player={x:d.player[0],y:d.player[1]};targets=d.targets.map(([x,y])=>({x,y,on:false}));exit={x:d.exit[0],y:d.exit[1]};drone={...d.drone,dir:1};energy=100;elapsed=0;start=performance.now();running=true;hud()}
 function wall(x,y){return !map[y]||map[y][x]!==0}
 function move(dx,dy){if(!running)return;let x=player.x+dx,y=player.y+dy;if(!wall(x,y)){player.x=x;player.y=y}}
 function interact(){if(!running)return;let t=targets.find(t=>!t.on&&Math.abs(t.x-player.x)+Math.abs(t.y-player.y)<=1);if(t){t.on=true;hud()}}
@@ -17,5 +20,5 @@ ctx.fillStyle='#67e4ce';ctx.shadowColor='#67e4ce';ctx.shadowBlur=15;ctx.beginPat
 if(targets.some(t=>!t.on&&Math.abs(t.x-player.x)+Math.abs(t.y-player.y)<=1)){ctx.fillStyle='#fff';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText('PRESS E',player.x*TILE+20,player.y*TILE-7)}}
 function frame(ts){let dt=Math.min((ts-last)/1000||0,.05);last=ts;if(running){elapsed=(performance.now()-start)/1000;energy=Math.max(0,100-elapsed*.22);drone.x+=drone.dir*drone.speed*dt;if(drone.x>=drone.max){drone.x=drone.max;drone.dir=-1}else if(drone.x<=drone.min){drone.x=drone.min;drone.dir=1}if(Math.hypot(drone.x-player.x,drone.y-player.y)<.48||energy<=0)fail()}draw();requestAnimationFrame(frame)}
 window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;let k=e.key.toLowerCase();if(k.startsWith('arrow'))e.preventDefault();if(k==='w'||k==='arrowup')move(0,-1);if(k==='s'||k==='arrowdown')move(0,1);if(k==='a'||k==='arrowleft')move(-1,0);if(k==='d'||k==='arrowright')move(1,0);if(k==='e')interact()});
-hud();requestAnimationFrame(frame);
+load(0);requestAnimationFrame(frame);
 })();
