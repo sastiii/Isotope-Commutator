@@ -6,9 +6,9 @@ const levels=[
 {map:["111111111111111111111111","100000000000000000000001","101111011111011111011101","100001000001000001000001","111101111101111101011101","100100000100000001000001","101101110111011111110101","100001000000000000000001","101111011111011111011101","100000010000010000010001","111011110111110111110101","100010000100000100000001","101110111101110111011101","100000000000000000000001","111111111111111111111111"],player:[1,1],targets:[[10,3],[20,11]],exit:[22,13],drone:{x:17,y:7,min:14,max:21,speed:2.1}}
 ];
 let level=0,map=[],player,targets,exit,drone,running=false,energy=100,elapsed=0,start=0,last=0;
-function load(n){level=n;let d=levels[level];map=d.map.map(r=>r.split('').map(Number));player={x:d.player[0],y:d.player[1]};targets=d.targets.map(([x,y])=>({x,y,on:false}));exit={x:d.exit[0],y:d.exit[1]};drone={...d.drone,dir:1};energy=100;elapsed=0;start=performance.now();running=true;hud()}
+function load(n){level=n;let d=levels[level];map=d.map.map(r=>r.split('').map(Number));player={x:d.player[0],y:d.player[1]};targets=d.targets.map(([x,y])=>({x,y,on:false}));exit={x:d.exit[0],y:d.exit[1]};drone={...d.drone,dir:1};energy=100;elapsed=0;start=performance.now();running=true;$('levelLabel').textContent='LEVEL '+(level+1);$('hintText').textContent='Activate every glowing commutator.';hud()}
 function wall(x,y){return !map[y]||map[y][x]!==0}
-function move(dx,dy){if(!running)return;let x=player.x+dx,y=player.y+dy;if(!wall(x,y)){player.x=x;player.y=y;if(x===exit.x&&y===exit.y&&targets.every(t=>t.on))win()}}
+function move(dx,dy){if(!running)return;let x=player.x+dx,y=player.y+dy;if(!wall(x,y)){player.x=x;player.y=y;if(x===exit.x&&y===exit.y){if(targets.every(t=>t.on))win();else $('hintText').textContent='Exit locked: activate every commutator.'}}}
 function interact(){if(!running)return;let t=targets.find(t=>!t.on&&Math.abs(t.x-player.x)+Math.abs(t.y-player.y)<=1);if(t){t.on=true;hud()}}
 function hud(){$('targetStat').textContent=targets.filter(t=>t.on).length+' / '+targets.length;$('progressBar').style.width=(targets.filter(t=>t.on).length/targets.length*100)+'%'}
 function win(){running=false}
