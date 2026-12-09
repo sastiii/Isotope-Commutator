@@ -11,7 +11,7 @@ function wall(x,y){return !map[y]||map[y][x]!==0}
 function move(dx,dy){if(!running)return;let x=player.x+dx,y=player.y+dy;if(!wall(x,y)){player.x=x;player.y=y;if(x===exit.x&&y===exit.y){if(targets.every(t=>t.on))win();else $('hintText').textContent='Exit locked: activate every commutator.'}}}
 function interact(){if(!running)return;let t=targets.find(t=>!t.on&&Math.abs(t.x-player.x)+Math.abs(t.y-player.y)<=1);if(t){t.on=true;hud();$('hintText').textContent=targets.every(t=>t.on)?'All targets active. Reach the exit!':'Commutator activated. Find the next one.'}else $('hintText').textContent='Move next to a glowing terminal and press E.'}
 function hud(){$('targetStat').textContent=targets.filter(t=>t.on).length+' / '+targets.length;$('progressBar').style.width=(targets.filter(t=>t.on).length/targets.length*100)+'%'}
-function win(){running=false}
+function win(){running=false;if(level<levels.length-1)load(level+1);else load(0)}
 function fail(){running=false}
 function draw(){ctx.clearRect(0,0,960,600);ctx.lineWidth=1;for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){ctx.fillStyle=wall(x,y)?'#30485b':((x+y)%2?'#192a3b':'#172536');ctx.fillRect(x*TILE,y*TILE,TILE,TILE);ctx.strokeStyle='#25394b';ctx.strokeRect(x*TILE,y*TILE,TILE,TILE)}
 ctx.strokeStyle='#2b6870';ctx.lineWidth=4;ctx.beginPath();ctx.arc(480,300,95,0,Math.PI*2);ctx.stroke();
