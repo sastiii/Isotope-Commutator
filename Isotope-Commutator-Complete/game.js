@@ -3,7 +3,7 @@ const canvas=document.getElementById('gameCanvas'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 const TILE=40,COLS=24,ROWS=15;
 const map=["111111111111111111111111",...Array(13).fill("100000000000000000000001"),"111111111111111111111111"].map(r=>r.split('').map(Number));
-let player={x:1,y:1},targets=[{x:10,y:3,on:false},{x:20,y:11,on:false}];
+let player={x:1,y:1},targets=[{x:10,y:3,on:false},{x:20,y:11,on:false}],drone={x:17,y:7,min:14,max:21,speed:2.1,dir:1};
 function wall(x,y){return !map[y]||map[y][x]!==0}
 function move(dx,dy){let x=player.x+dx,y=player.y+dy;if(!wall(x,y)){player.x=x;player.y=y}}
 function interact(){let t=targets.find(t=>!t.on&&Math.abs(t.x-player.x)+Math.abs(t.y-player.y)<=1);if(t){t.on=true;hud()}}
@@ -11,6 +11,7 @@ function hud(){$('targetStat').textContent=targets.filter(t=>t.on).length+' / '+
 function draw(){ctx.clearRect(0,0,960,600);ctx.lineWidth=1;for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){ctx.fillStyle=wall(x,y)?'#30485b':((x+y)%2?'#192a3b':'#172536');ctx.fillRect(x*TILE,y*TILE,TILE,TILE);ctx.strokeStyle='#25394b';ctx.strokeRect(x*TILE,y*TILE,TILE,TILE)}
 ctx.strokeStyle='#2b6870';ctx.lineWidth=4;ctx.beginPath();ctx.arc(480,300,95,0,Math.PI*2);ctx.stroke();
 targets.forEach(t=>{ctx.fillStyle=t.on?'#62f5c9':'#f4c56b';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=15;ctx.beginPath();ctx.arc(t.x*TILE+20,t.y*TILE+20,10,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font='10px Arial';ctx.textAlign='center';ctx.fillText(t.on?'ON':'E',t.x*TILE+20,t.y*TILE+4)});
+ctx.fillStyle='#ff657e';ctx.shadowColor='#ff657e';ctx.shadowBlur=15;ctx.beginPath();ctx.arc(drone.x*TILE+20,drone.y*TILE+20,11,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
 ctx.fillStyle='#67e4ce';ctx.shadowColor='#67e4ce';ctx.shadowBlur=15;ctx.beginPath();ctx.arc(player.x*TILE+20,player.y*TILE+20,12,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
 if(targets.some(t=>!t.on&&Math.abs(t.x-player.x)+Math.abs(t.y-player.y)<=1)){ctx.fillStyle='#fff';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText('PRESS E',player.x*TILE+20,player.y*TILE-7)}}
 function frame(){draw();requestAnimationFrame(frame)}
