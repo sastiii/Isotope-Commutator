@@ -2,7 +2,7 @@
 const canvas=document.getElementById('gameCanvas'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 const TILE=40,COLS=24,ROWS=15;
-const map=["111111111111111111111111",...Array(13).fill("100000000000000000000001"),"111111111111111111111111"].map(r=>r.split('').map(Number));
+const map=["111111111111111111111111","100000000000000000000001","101111011111011111011101","100001000001000001000001","111101111101111101011101","100100000100000001000001","101101110111011111110101","100001000000000000000001","101111011111011111011101","100000010000010000010001","111011110111110111110101","100010000100000100000001","101110111101110111011101","100000000000000000000001","111111111111111111111111"].map(r=>r.split('').map(Number));
 let player={x:1,y:1},targets=[{x:10,y:3,on:false},{x:20,y:11,on:false}],drone={x:17,y:7,min:14,max:21,speed:2.1,dir:1},running=true,energy=100,elapsed=0,start=performance.now(),last=0;
 function wall(x,y){return !map[y]||map[y][x]!==0}
 function move(dx,dy){if(!running)return;let x=player.x+dx,y=player.y+dy;if(!wall(x,y)){player.x=x;player.y=y}}
